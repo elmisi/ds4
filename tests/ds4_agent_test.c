@@ -1117,6 +1117,7 @@ int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "--terminal-driver")) return test_terminal_driver();
     if (argc == 3 && !strcmp(argv[1], "--terminal-fixtures")) test_output_dir = argv[2];
     char *options[] = {"ds4-agent", "--model", "qwen.gguf",
+                    "--engram-model", "engram.gguf",
                     "--vision", "mmproj.gguf", "--non-interactive", "-p", "test"};
     agent_config cfg = parse_options((int)(sizeof(options) / sizeof(options[0])), options);
     AGENT_TEST_ASSERT(cfg.engine.vision_path && !strcmp(cfg.engine.vision_path, "mmproj.gguf"));
@@ -1126,6 +1127,8 @@ int main(int argc, char **argv) {
     AGENT_TEST_ASSERT(parse_options(5, limited).gen.n_predict == 17);
     char *long_reply[] = {"ds4-agent", "--ctx", "4096", "--tokens", "123456"};
     AGENT_TEST_ASSERT(parse_options(5, long_reply).gen.n_predict == 123456);
+    AGENT_TEST_ASSERT(cfg.engine.engram_model_path &&
+                      !strcmp(cfg.engine.engram_model_path, "engram.gguf"));
     ds4_agent_unit_tests_run();
     test_v41_tool_syntax();
     test_qwen_tool_syntax();
