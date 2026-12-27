@@ -16339,6 +16339,14 @@ extern "C" int ds4_gpu_dsv4_topk_mask_tensor(
                                       n_comp, n_tokens, top_k);
     return cuda_ok(cudaGetLastError(), "topk mask launch");
 }
+/* The raw MMVQ path rounds inputs to Q8_1. DeepSeek compares scalar
+ * projections against exact batched decode rows, including in the standalone
+ * CUDA tests. Keep its original raw Q8 dispatch for both model generations. */
+static bool g_deepseek_q8 = true;
+extern "C" void ds4_gpu_set_deepseek_q8(bool enabled) {
+    g_deepseek_q8 = enabled;
+}
+
 /* GLM opt-in: batched q8_0 matmuls with blocks > 32 may run as a
  * streaming dequant-to-f16 GEMM (exact-q8 native kernels only cover
  * blocks <= 32). Never enabled on DS4 paths, keeping them byte-stable. */
@@ -16396,7 +16404,7 @@ static int cuda_matmul_q8_0_tensor_labeled(ds4_gpu_tensor *out, const void *mode
               in_dim, out_dim, 1u, aligned_bytes)
         : NULL;
     if (aligned && (n_tok == 1u ||
-                    (n_tok <= 4u && !g_q8_dequant_gemm_enabled) ||
+                    (!g_deepseek_q8 && n_tok <= 4u && !g_q8_dequant_gemm_enabled) ||
                     (n_tok <= 8u && ds4_gpu_device_is_spark() &&
                      !g_q8_dequant_gemm_enabled))) {
         const int rc = ds4_mmq_q8_0_aligned_dense_vec(
@@ -16435,7 +16443,7 @@ static int cuda_matmul_q8_0_tensor_labeled(ds4_gpu_tensor *out, const void *mode
      * Q8_0 weights with persistent per-device Q8_1 scratch (CUDA Graph safe).
      * Avoids falling through to the uncoalesced 34B-strided warp8 kernel on
      * models without pre-repacked aligned Q8_0 artifacts (e.g. Mistral 5). */
-    if (n_tok >= 1u && n_tok <= 8u && (in_dim % 256u) == 0 &&
+    if (!g_deepseek_q8 && n_tok >= 1u && n_tok <= 8u && (in_dim % 256u) == 0 &&
         !g_q8_dequant_gemm_enabled && !g_quality_mode && cuda_use_mxfp4_mmq()) {
         int rc = ds4_mmq_q8_0_dense_vec(wptr, (const float *)x->ptr, (float *)out->ptr,
                                         (int)out_dim, (int)n_tok, (int)in_dim,
@@ -16454,7 +16462,7 @@ static int cuda_matmul_q8_0_tensor_labeled(ds4_gpu_tensor *out, const void *mode
      * raw dense MMQ fallback is allocator-dependent for other GLM shapes on
      * GB10, including short prefills, so retain the deterministic kernels
      * below. DeepSeek keeps its established MMQ prefill path. */
-    if (n_tok > 8u && (in_dim % 256u) == 0 &&
+    if (n_tok > (g_deepseek_q8 ? 1u : 8u) && (in_dim % 256u) == 0 &&
         !g_q8_dequant_gemm_enabled && cuda_use_mmq()) {
         /* Inside a side region or CUDA decode graph capture, MMQ follows
          * cuda_decode_stream(); otherwise the legacy stream as always. */
@@ -16471,7 +16479,7 @@ static int cuda_matmul_q8_0_tensor_labeled(ds4_gpu_tensor *out, const void *mode
                 rc, label ? label : "", (unsigned long long)in_dim,
                 (unsigned long long)out_dim, (unsigned long long)n_tok);
     }
-    if (g_cublas_ready && n_tok > 2) {
+    if (g_cublas_ready && n_tok > (g_deepseek_q8 ? 1u : 2u)) {
         const float *w_f32 = cuda_q8_f32_ptr(model_map, weight_offset, weight_bytes, in_dim, out_dim, physical_device, label);
         if (w_f32) {
             const float alpha = 1.0f;
@@ -16638,7 +16646,8 @@ static int cuda_matmul_q8_0_tensor_labeled(ds4_gpu_tensor *out, const void *mode
         return cuda_ok(cudaGetLastError(), "matmul_q8_0 warp launch");
     }
     const bool force_decode_warp =
-        n_tok == 2u && (g_glm_mtp_verify_mode || g_decode_graph_capturing || !g_q8_dequant_gemm_enabled);
+        n_tok == 2u && (g_glm_mtp_verify_mode || (!g_deepseek_q8 &&
+                        (g_decode_graph_capturing || !g_q8_dequant_gemm_enabled)));
     if (n_tok > 1u && !force_decode_warp) {
         /* T matches the reduction width of whichever reference kernel would
          * have run: warp tree (32) for blocks <= 32, exact-thread tree
