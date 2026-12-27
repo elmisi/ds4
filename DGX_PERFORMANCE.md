@@ -1,5 +1,11 @@
 # DGX performance branch
 
+## December 27, 2026 · Rebase onto upstream 859d5381
+
+[Integration and GB10 test report](docs/REBASE_GX10_20261227.md).
+The 0731 long-context and log-probability tests passed. Driver memory
+errors and incomplete model checks keep deployment on hold.
+
 ## November 4, 2026: rebase onto upstream b3f50180
 
 The branch now includes upstream `b3f50180`, preserving all 40 local commits
