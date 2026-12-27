@@ -80377,6 +80377,10 @@ static int ds4_engine_open_internal(ds4_engine **out,
         ds4_gpu_model_residency_skip(1);
     }
     if (graph_backend) {
+#if !defined(__APPLE__) && !defined(DS4_ROCM_BUILD)
+        ds4_gpu_set_deepseek_q8(DS4_MODEL_FAMILY == DS4_MODEL_FAMILY_DEEPSEEK4 ||
+                                DS4_MODEL_FAMILY == DS4_MODEL_FAMILY_DEEPSEEK41);
+#endif
         if (e->multi_tier) {
             /* Wave-2 multi-tier branch.
              *
