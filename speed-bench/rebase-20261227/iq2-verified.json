@@ -1,0 +1,62 @@
+{
+  "old": {
+    "returncode": 0,
+    "stop_reason": null,
+    "min_available_GiB": 19.336925506591797,
+    "peak_process_swap_KiB": 0,
+    "max_system_swap_growth_KiB": 0,
+    "max_lexar_C": null,
+    "elapsed": 1150.2074461070006,
+    "status": "PASS",
+    "frontier": 254896,
+    "append_frontier": 258992,
+    "full_vector_checks": 77,
+    "vocabulary": 129280,
+    "logprobs_equal": 76,
+    "prefill_s": 1061.584758,
+    "save_s": 2.407389,
+    "load_s": 0.191993,
+    "append_s": 68.526134,
+    "decode_steps": 76,
+    "decode_seconds": 8.905062,
+    "decode_tps": 8.534471742027176,
+    "prefill_tps": 240.1089485122393,
+    "frontiers": {
+      "reference.f32": "a618d22deb134f785e118d48e95b45b43fcabc32b32917d93ef7f24dc7df653c",
+      "frontier-4096.f32": "01cddf895779bfe4490fb4faff560bfecfe387ee0327f6d070628df71ec77c00",
+      "frontier-65536.f32": "39f93589681575232ab2a89cc7239f7197ca1295b139f5bf77424dbb9c8b1eee",
+      "frontier-254896.f32": "ea8aa92cf5b03d6a329891c0d16f8ffffd4145ebbcfe295c160d8e63ac67b1b7"
+    },
+    "output": "61c8cb5e977b880bfed833f8cde84720c5d7f5d935b6f3b818538f2857e1c0e8"
+  },
+  "new": {
+    "returncode": 0,
+    "stop_reason": null,
+    "min_available_GiB": 19.22072982788086,
+    "peak_process_swap_KiB": 0,
+    "max_system_swap_growth_KiB": 0,
+    "max_lexar_C": null,
+    "elapsed": 1098.3236014809954,
+    "status": "PASS",
+    "frontier": 254896,
+    "append_frontier": 258992,
+    "full_vector_checks": 77,
+    "vocabulary": 129280,
+    "logprobs_equal": 76,
+    "prefill_s": 1010.528312,
+    "save_s": 2.008146,
+    "load_s": 0.190212,
+    "append_s": 67.973128,
+    "decode_steps": 76,
+    "decode_seconds": 8.937851,
+    "decode_tps": 8.503162561112285,
+    "prefill_tps": 252.24033505357144,
+    "frontiers": {
+      "reference.f32": "a618d22deb134f785e118d48e95b45b43fcabc32b32917d93ef7f24dc7df653c",
+      "frontier-4096.f32": "01cddf895779bfe4490fb4faff560bfecfe387ee0327f6d070628df71ec77c00",
+      "frontier-65536.f32": "39f93589681575232ab2a89cc7239f7197ca1295b139f5bf77424dbb9c8b1eee",
+      "frontier-254896.f32": "ea8aa92cf5b03d6a329891c0d16f8ffffd4145ebbcfe295c160d8e63ac67b1b7"
+    },
+    "output": "61c8cb5e977b880bfed833f8cde84720c5d7f5d935b6f3b818538f2857e1c0e8"
+  }
+}

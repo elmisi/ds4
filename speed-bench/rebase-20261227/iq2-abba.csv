@@ -1,0 +1,5 @@
+name,ctx_tokens,prefill_tokens,prefill_tps,gen_tokens,gen_tps,gen_first_ms,gen_steady_tokens,gen_steady_tps,kvcache_bytes,returncode,stop_reason,min_available_GiB,peak_process_swap_KiB,max_system_swap_growth_KiB,max_lexar_C,elapsed
+iq2-0-old,4096,4096,109.31,128,8.65,323.615,127,8.78,0,0,,20.75008773803711,0,0,,55.39831908799533
+iq2-1-new,4096,4096,111.25,128,8.77,321.111,127,8.90,0,0,,20.728912353515625,0,0,,54.48337119699863
+iq2-2-new,4096,4096,111.45,128,8.77,322.705,127,8.90,0,0,,20.81682586669922,0,0,,54.43358193300082
+iq2-3-old,4096,4096,111.55,128,8.79,325.351,127,8.92,0,0,,20.965408325195312,0,0,,54.435131528000056
